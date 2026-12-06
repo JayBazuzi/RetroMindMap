@@ -19,6 +19,13 @@ import {
 } from "./mapModel";
 import { linkify } from "./links";
 import { copyMapImage, drawMap } from "./mapImage";
+import { canvasToPng } from "./mapImage";
+import {
+  isWebhookUrl,
+  postToDiscord,
+  storedWebhook,
+  storeWebhook,
+} from "./discord";
 import { MapStore, openStore, peerColor, Presence } from "./store";
 
 const BRANCH_COLORS = [
@@ -75,6 +82,7 @@ app.innerHTML = `
       <button data-action="menu" title="More" aria-label="More" aria-haspopup="true" aria-expanded="false">☰</button>
       <div class="menu" hidden>
         <button data-action="share" title="Copy a link others can open">Copy share link (writable)</button>
+        <button data-action="discord" title="Post a picture of the map to your team's Discord channel">Post to Discord</button>
         <button data-action="outline" title="Copy the map as a bulleted outline">Copy outline</button>
         <label class="button">Import<input type="file" accept=".json" hidden data-action="import" /></label>
         <button data-action="help" title="Keyboard shortcuts">Keyboard shortcuts (?)</button>
@@ -714,6 +722,33 @@ app.querySelector(".toolbar")!.addEventListener("click", async (e) => {
       flash("Image copied — paste it anywhere");
     } catch {
       flash("Couldn't copy the image in this browser");
+    }
+  } else if (action === "discord") {
+    if (editingId) finishEdit();
+    let webhook = storedWebhook();
+    if (!webhook) {
+      const entered = prompt(
+        "Paste your Discord channel's webhook URL (Channel settings → Integrations → Webhooks). It's remembered in this browser only.",
+      )?.trim();
+      if (!entered) return;
+      if (!isWebhookUrl(entered)) {
+        flash("That doesn't look like a Discord webhook URL");
+        return;
+      }
+      webhook = entered;
+    }
+    try {
+      await postToDiscord(
+        webhook,
+        await canvasToPng(drawMap(nodes, boxes, elements, branchColor)),
+        nodes[ROOT_ID]?.text || "Retro Mind Map",
+        location.href,
+      );
+      storeWebhook(webhook);
+      flash("Posted to Discord");
+    } catch {
+      storeWebhook("");
+      flash("Couldn't post to Discord — check the webhook URL");
     }
   } else if (action === "outline") {
     const blob = (text: string, type: string) => new Blob([text], { type });

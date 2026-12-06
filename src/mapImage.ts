@@ -101,13 +101,18 @@ function wrap(
   return lines;
 }
 
-export function copyMapImage(canvas: HTMLCanvasElement): Promise<void> {
-  // Hand the clipboard a promise so the write stays inside the click gesture.
-  const png = new Promise<Blob>((resolve, reject) =>
+export function canvasToPng(canvas: HTMLCanvasElement): Promise<Blob> {
+  return new Promise<Blob>((resolve, reject) =>
     canvas.toBlob(
       (b) => (b ? resolve(b) : reject(new Error("no image"))),
       "image/png",
     ),
   );
-  return navigator.clipboard.write([new ClipboardItem({ "image/png": png })]);
+}
+
+export function copyMapImage(canvas: HTMLCanvasElement): Promise<void> {
+  // Hand the clipboard a promise so the write stays inside the click gesture.
+  return navigator.clipboard.write([
+    new ClipboardItem({ "image/png": canvasToPng(canvas) }),
+  ]);
 }

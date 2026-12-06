@@ -206,3 +206,26 @@ test("the help panel links to the HTTP API reference", async ({ page }) => {
   expect(response.ok()).toBe(true);
   expect(await response.text()).toContain("# Retro Mind Map REST Access");
 });
+
+test("Post to Discord sends the map picture to the saved webhook", async ({
+  page,
+}) => {
+  const hook = "https://discord.com/api/webhooks/123456/abc-DEF_1";
+  await page.evaluate(
+    (url) => localStorage.setItem("retro-mind-map:discord-webhook", url),
+    hook,
+  );
+  let posted = "";
+  await page.route(hook, async (route) => {
+    posted = route.request().postData() ?? "";
+    await route.fulfill({
+      status: 204,
+      headers: { "access-control-allow-origin": "*" },
+    });
+  });
+  await openMenu(page);
+  await page.getByRole("button", { name: "Post to Discord" }).click();
+  await expect(page.locator(".status")).toContainText("Posted to Discord");
+  expect(posted).toContain("files[0]");
+  expect(posted).toContain(page.url());
+});
