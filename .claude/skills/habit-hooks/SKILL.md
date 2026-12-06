@@ -11,14 +11,14 @@ description: Use whenever asked to run, set up, or troubleshoot habit-hooks (cod
 
 From the project root:
 
-| Command | Scope |
-| --- | --- |
-| `habit-hooks` | whatever `[scope]` in the config says; everything by default |
-| `habit-hooks --all` | every file |
-| `habit-hooks --file PATH` | one file, ignoring snoozes |
-| `habit-hooks --branch main` | files changed since leaving the base |
-| `habit-hooks --last N` | files changed in the last N commits |
-| `habit-hooks --since REF` | files changed since a commit |
+| Command                     | Scope                                                        |
+| --------------------------- | ------------------------------------------------------------ |
+| `habit-hooks`               | whatever `[scope]` in the config says; everything by default |
+| `habit-hooks --all`         | every file                                                   |
+| `habit-hooks --file PATH`   | one file, ignoring snoozes                                   |
+| `habit-hooks --branch main` | files changed since leaving the base                         |
+| `habit-hooks --last N`      | files changed in the last N commits                          |
+| `habit-hooks --since REF`   | files changed since a commit                                 |
 
 Exit 0 is clean, 1 is an enforced finding, 2 means the tool itself failed.
 

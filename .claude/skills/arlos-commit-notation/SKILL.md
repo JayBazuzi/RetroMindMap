@@ -26,23 +26,23 @@ Examples:
 
 ## Risk levels
 
-| Code | Level | Meaning |
-|---|---|---|
-| `.` | Proven safe | Addresses known and unknown risks. |
-| `^` | Validated | Addresses all known risks, verified by tests or similar checks. |
-| `!` | Risky | Only the intended change is verified; some known risks are not. |
-| `@` | Probably broken | No risk attestation; may not compile, e.g. a savepoint. |
+| Code | Level           | Meaning                                                         |
+| ---- | --------------- | --------------------------------------------------------------- |
+| `.`  | Proven safe     | Addresses known and unknown risks.                              |
+| `^`  | Validated       | Addresses all known risks, verified by tests or similar checks. |
+| `!`  | Risky           | Only the intended change is verified; some known risks are not. |
+| `@`  | Probably broken | No risk attestation; may not compile, e.g. a savepoint.         |
 
 A commit should contain at most one intended behavior change.
 A commit with more than one is `@`.
 
 ## Intentions
 
-| Code | Intention | Meaning |
-|---|---|---|
-| `F` / `f` | Feature | Change or extend one behavior without altering others. |
-| `B` / `b` | Bugfix | Repair one undesired behavior without altering others. |
-| `R` / `r` | Refactoring | Change structure without changing behavior. |
+| Code      | Intention     | Meaning                                                |
+| --------- | ------------- | ------------------------------------------------------ |
+| `F` / `f` | Feature       | Change or extend one behavior without altering others. |
+| `B` / `b` | Bugfix        | Repair one undesired behavior without altering others. |
+| `R` / `r` | Refactoring   | Change structure without changing behavior.            |
 | `D` / `d` | Documentation | Change team-facing material without changing behavior. |
 
 Uppercase versus lowercase is a project convention.

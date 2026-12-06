@@ -21,8 +21,6 @@ Configure mdsnippets like this:
 ```json
 {
   "Convention": "InPlaceOverwrite",
-  "ExcludeMarkdownDirectories": [
-    "tests"
-  ]
+  "ExcludeMarkdownDirectories": ["tests"]
 }
 ```

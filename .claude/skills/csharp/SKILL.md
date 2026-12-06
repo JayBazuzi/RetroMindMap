@@ -17,7 +17,6 @@ Prefer raw string literals (`"""..."""`, C# 11+) over `StringBuilder`, `@"..."` 
 
 Prefer string interpolation (`$"..."`) over `StringBuilder` for simple concatenations.
 
-
 ## Let analyzers enforce the rules
 
 Anything an analyzer or formatter can check belongs in configuration, not in this skill.

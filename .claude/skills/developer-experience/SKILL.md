@@ -12,7 +12,7 @@ description: Use whenever setting up a repo, adding a build system or test frame
 > Run the "Build and Test" script in the root,
 > and it just works.
 
-This is aspirational; there will always be reasons it's not perfectly achievable, but we strive for it anyway. 
+This is aspirational; there will always be reasons it's not perfectly achievable, but we strive for it anyway.
 
 ## Additional notes:
 
