@@ -21,6 +21,7 @@ import { linkify } from "./links";
 import { copyMapImage, drawMap } from "./mapImage";
 import { canvasToPng } from "./mapImage";
 import {
+  describeWebhook,
   isWebhookUrl,
   postToDiscord,
   storedWebhook,
@@ -736,13 +737,20 @@ app.querySelector(".toolbar")!.addEventListener("click", async (e) => {
         return;
       }
       webhook = entered;
+    } else {
+      const where = await describeWebhook(webhook);
+      if (
+        !confirm(
+          `Post the map picture to Discord?${where ? `\n\n${where}` : ""}`,
+        )
+      )
+        return;
     }
     try {
       await postToDiscord(
         webhook,
         await canvasToPng(drawMap(nodes, boxes, elements, branchColor)),
         nodes[ROOT_ID]?.text || "Retro Mind Map",
-        location.href,
       );
       storeWebhook(webhook);
       flash("Posted to Discord");

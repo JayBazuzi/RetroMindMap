@@ -217,15 +217,50 @@ test("Post to Discord sends the map picture to the saved webhook", async ({
   );
   let posted = "";
   await page.route(hook, async (route) => {
+    const cors = { "access-control-allow-origin": "*" };
+    if (route.request().method() === "GET") {
+      await route.fulfill({
+        status: 200,
+        headers: cors,
+        contentType: "application/json",
+        body: JSON.stringify({ name: "Retro bot", channel_id: "987654" }),
+      });
+      return;
+    }
     posted = route.request().postData() ?? "";
-    await route.fulfill({
-      status: 204,
-      headers: { "access-control-allow-origin": "*" },
-    });
+    await route.fulfill({ status: 204, headers: cors });
+  });
+  let asked = "";
+  page.once("dialog", async (dialog) => {
+    asked = dialog.message();
+    await dialog.accept();
   });
   await openMenu(page);
   await page.getByRole("button", { name: "Post to Discord" }).click();
   await expect(page.locator(".status")).toContainText("Posted to Discord");
+  expect(asked).toContain("Retro bot");
+  expect(asked).toContain("987654");
   expect(posted).toContain("files[0]");
-  expect(posted).toContain(page.url());
+  expect(posted).not.toContain(page.url());
+});
+
+test("Post to Discord sends nothing when the confirmation is declined", async ({
+  page,
+}) => {
+  const hook = "https://discord.com/api/webhooks/123456/abc-DEF_1";
+  await page.evaluate(
+    (url) => localStorage.setItem("retro-mind-map:discord-webhook", url),
+    hook,
+  );
+  let posts = 0;
+  await page.route(hook, async (route) => {
+    const cors = { "access-control-allow-origin": "*" };
+    if (route.request().method() === "POST") posts++;
+    await route.fulfill({ status: 204, headers: cors });
+  });
+  page.once("dialog", (dialog) => dialog.dismiss());
+  await openMenu(page);
+  await page.getByRole("button", { name: "Post to Discord" }).click();
+  await page.waitForTimeout(500);
+  expect(posts).toBe(0);
 });
