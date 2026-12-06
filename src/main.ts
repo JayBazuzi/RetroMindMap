@@ -5,6 +5,7 @@ import {
   isAncestor,
   makeChild,
   makeSiblingAfter,
+  MapNode,
   MapNodes,
   neighborAfterDelete,
   newRoomId,
@@ -151,7 +152,9 @@ let zoom = 1;
 const ZOOM_STEP = 1.25;
 const FIT_MARGIN = 24;
 const elements = new Map<string, HTMLDivElement>();
-const undoStack: MapNodes[] = [];
+// Each entry lists a deleted subtree parent-first, so undo never puts a child
+// before its parent (the orphan sweep would delete it).
+const undoStack: MapNode[][] = [];
 const myColor = PERSON_COLORS[Math.floor(Math.random() * PERSON_COLORS.length)];
 
 nameInput.value = storedName();
@@ -435,7 +438,7 @@ function deleteNode(id: string) {
   if (id === ROOT_ID)
     return flash("The center can't be deleted — edit it instead");
   const ids = subtreeIds(nodes, id);
-  undoStack.push(Object.fromEntries(ids.map((i) => [i, nodes[i]])));
+  undoStack.push(ids.map((i) => nodes[i]));
   const next = neighborAfterDelete(nodes, id);
   store.remove(ids);
   select(next);
@@ -444,8 +447,8 @@ function deleteNode(id: string) {
 function undo() {
   const restored = undoStack.pop();
   if (!restored) return flash("Nothing to undo");
-  for (const node of Object.values(restored)) store.put(node);
-  select(Object.keys(restored)[0]);
+  for (const node of restored) store.put(node);
+  select(restored[0].id);
 }
 
 function reorder(id: string, delta: -1 | 1) {

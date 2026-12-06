@@ -8,7 +8,7 @@ test.beforeEach(async ({ page }) => {
 test("dragging a node onto another moves it there", async ({ page }) => {
   await addIdea(page, "tools", "Pairing");
   await node(page, "Pairing").dragTo(node(page, "team"));
-  expect(await outline(page)).toContain("- team\n  - Pairing\n");
+  await expect.poll(() => outline(page)).toContain("- team\n  - Pairing\n");
   expect(await outline(page)).toContain("- tools\n- team");
 });
 

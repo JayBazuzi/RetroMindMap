@@ -88,6 +88,7 @@ test("clicking away from an empty new idea discards it", async ({ page }) => {
   await node(page, "events").click();
   await page.keyboard.press("Tab");
   await node(page, "team").click();
+  await expect(page.locator(".node.editing")).toHaveCount(0);
   expect(await outline(page)).toContain("- events\n- surprises");
 });
 
@@ -119,6 +120,7 @@ test("Delete removes a subtree and Ctrl+Z brings it back", async ({ page }) => {
   await expect(node(page, "domain")).toHaveCount(0);
   await expect(node(page, "Billing rules")).toHaveCount(0);
   await page.keyboard.press("Control+z");
+  await expect(node(page, "Billing rules")).toHaveCount(1);
   expect(await outline(page)).toContain("- domain\n  - Billing rules\n");
 });
 
@@ -134,9 +136,13 @@ test("Alt+Up and Alt+Down reorder siblings", async ({ page }) => {
   await addIdea(page, "team", "second");
   await node(page, "second").click();
   await page.keyboard.press("Alt+ArrowUp");
-  expect(await outline(page)).toContain("- team\n  - second\n  - first\n");
+  await expect
+    .poll(() => outline(page))
+    .toContain("- team\n  - second\n  - first\n");
   await page.keyboard.press("Alt+ArrowDown");
-  expect(await outline(page)).toContain("- team\n  - first\n  - second\n");
+  await expect
+    .poll(() => outline(page))
+    .toContain("- team\n  - first\n  - second\n");
 });
 
 test("double-click edits a node; double-click on empty space adds an idea", async ({
