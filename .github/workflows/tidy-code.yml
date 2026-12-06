@@ -22,7 +22,9 @@ jobs:
         shell: bash
         run: echo "changed=$(git status --porcelain | wc -l)" >> "$GITHUB_OUTPUT"
       - name: Git Commit and Push
-        if: steps.git-status.outputs.changed != '0'
+        # Pushing to a Dependabot branch moves its head, which stops the auto-merge.
+        # Tidy runs again on main after the merge.
+        if: steps.git-status.outputs.changed != '0' && github.actor != 'dependabot[bot]'
         shell: bash
         run: |
           git config user.name "Github Actions"
