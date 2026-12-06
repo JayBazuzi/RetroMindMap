@@ -62,18 +62,24 @@ app.innerHTML = `
   <header class="toolbar">
     <strong class="brand">Retro Mind Map</strong>
     <a class="button" href="./" target="_blank" title="Start an empty board in a new tab">New board</a>
-    <button data-action="share" title="Copy a link others can open">Copy share link</button>
+    <button data-action="invite" title="Copy instructions that let an AI agent join this board">Invite AI agent</button>
     <button data-action="image" title="Copy the whole map as a picture">Copy image</button>
-    <button data-action="outline" title="Copy the map as a bulleted outline">Copy outline</button>
     <button data-action="export">Export</button>
-    <label class="button">Import<input type="file" accept=".json" hidden data-action="import" /></label>
     <button data-action="zoom-out" title="Zoom out" aria-label="Zoom out">−</button>
     <button data-action="zoom-in" title="Zoom in" aria-label="Zoom in">+</button>
     <button data-action="center" title="Fit the whole map on screen">Center</button>
     <span class="spacer"></span>
     <span class="people"></span>
     <input class="name" placeholder="Your name" maxlength="24" />
-    <button data-action="help" title="Keyboard shortcuts">?</button>
+    <div class="menu-wrap">
+      <button data-action="menu" title="More" aria-label="More" aria-haspopup="true" aria-expanded="false">☰</button>
+      <div class="menu" hidden>
+        <button data-action="share" title="Copy a link others can open">Copy share link (writable)</button>
+        <button data-action="outline" title="Copy the map as a bulleted outline">Copy outline</button>
+        <label class="button">Import<input type="file" accept=".json" hidden data-action="import" /></label>
+        <button data-action="help" title="Keyboard shortcuts">Keyboard shortcuts (?)</button>
+      </div>
+    </div>
   </header>
   <div class="viewport" tabindex="0">
     <div class="canvas"><svg class="edges"></svg></div>
@@ -113,6 +119,13 @@ const status = app.querySelector<HTMLDivElement>(".status")!;
 const people = app.querySelector<HTMLSpanElement>(".people")!;
 const nameInput = app.querySelector<HTMLInputElement>(".name")!;
 const help = app.querySelector<HTMLElement>(".help")!;
+const menu = app.querySelector<HTMLElement>(".menu")!;
+const menuButton = app.querySelector<HTMLElement>("[data-action=menu]")!;
+
+function setMenu(open: boolean) {
+  menu.hidden = !open;
+  menuButton.setAttribute("aria-expanded", String(open));
+}
 
 let store: MapStore;
 let nodes: MapNodes = {};
@@ -669,8 +682,29 @@ app.querySelector(".toolbar")!.addEventListener("click", async (e) => {
   const action = (e.target as HTMLElement).closest<HTMLElement>("[data-action]")
     ?.dataset.action;
   // Hand the keyboard back to the map so shortcuts keep working.
+  if (action === "menu") {
+    setMenu(menu.hidden === true);
+    return;
+  }
+  // Picking the file is what closes the menu for Import (see the change handler).
+  if (action && action !== "import") setMenu(false);
   if (action) viewport.focus();
-  if (action === "share") {
+  if (action === "invite") {
+    const room = roomFromHash();
+    const doc = new URL("board-api.md", location.href).href;
+    await navigator.clipboard.writeText(
+      [
+        "Please join my Retro Mind Map board and add your ideas to it.",
+        "",
+        `Board: ${location.href}`,
+        `Room: ${room}`,
+        "",
+        `Read ${doc} to learn how to read and write the board over HTTP (no login needed).`,
+        "Read the whole map first, then add each idea as a new node under the most fitting branch.",
+      ].join("\n"),
+    );
+    flash("Invitation copied — paste it to your AI agent");
+  } else if (action === "share") {
     await navigator.clipboard.writeText(location.href);
     flash("Link copied — anyone with it can edit");
   } else if (action === "image") {
@@ -719,6 +753,7 @@ app
     const input = e.target as HTMLInputElement;
     const file = input.files?.[0];
     input.value = "";
+    setMenu(false);
     if (!file) return;
     try {
       const imported = JSON.parse(await file.text()) as MapNodes;
@@ -741,6 +776,14 @@ nameInput.addEventListener("input", () => {
 });
 
 addEventListener("hashchange", () => location.reload());
+
+addEventListener("click", (e) => {
+  if (!menu.hidden && !(e.target as HTMLElement).closest(".menu-wrap"))
+    setMenu(false);
+});
+addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && !menu.hidden) setMenu(false);
+});
 
 // ---- Start ---------------------------------------------------------------
 

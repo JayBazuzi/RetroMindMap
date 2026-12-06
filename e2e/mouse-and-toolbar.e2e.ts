@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { addIdea, root, node, openRoom, outline } from "./helpers";
+import { addIdea, root, node, openMenu, openRoom, outline } from "./helpers";
 
 test.beforeEach(async ({ page }) => {
   await openRoom(page);
@@ -87,11 +87,35 @@ test("Center fits the whole map on screen", async ({ page }) => {
   }
 });
 
-test("Copy share link copies the room URL", async ({ page }) => {
-  await page.getByRole("button", { name: "Copy share link" }).click();
+test("Copy share link (writable) copies the room URL", async ({ page }) => {
+  await openMenu(page);
+  await page
+    .getByRole("button", { name: "Copy share link (writable)" })
+    .click();
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
     page.url(),
   );
+});
+
+test("Invite AI agent copies a prompt with the board and API reference", async ({
+  page,
+}) => {
+  await page.getByRole("button", { name: "Invite AI agent" }).click();
+  const prompt = await page.evaluate(() => navigator.clipboard.readText());
+  expect(prompt).toContain(page.url());
+  expect(prompt).toContain(new URL("board-api.md", page.url()).href);
+  expect(prompt).toContain(new URL(page.url()).hash.slice(1));
+});
+
+test("the menu closes on Escape and after picking an item", async ({
+  page,
+}) => {
+  await openMenu(page);
+  await page.keyboard.press("Escape");
+  await expect(page.locator(".menu")).toBeHidden();
+  await openMenu(page);
+  await page.getByRole("button", { name: "Copy outline" }).click();
+  await expect(page.locator(".menu")).toBeHidden();
 });
 
 test("New board opens an empty board in a new tab", async ({ page }) => {
@@ -173,7 +197,8 @@ test("importing a file that isn't a map leaves the map alone", async ({
 });
 
 test("the help panel links to the HTTP API reference", async ({ page }) => {
-  await page.getByTitle("Keyboard shortcuts").click();
+  await openMenu(page);
+  await page.getByRole("button", { name: /Keyboard shortcuts/ }).click();
   const link = page.getByRole("link", { name: /over HTTP/ });
   const response = await page.request.get(
     new URL((await link.getAttribute("href"))!, page.url()).href,

@@ -71,11 +71,19 @@ export const root = (page: Page) => page.locator(".node.root");
 
 export const selected = (page: Page) => page.locator(".node.selected");
 
+export async function openMenu(page: Page) {
+  const menu = page.locator(".menu");
+  if (await menu.isHidden())
+    await page.getByRole("button", { name: "More" }).click();
+  await expect(menu).toBeVisible();
+}
+
 /** The map as an outline, read straight from the clipboard via the toolbar. */
 export async function outline(page: Page): Promise<string> {
   // The copy finishes after the click returns, so clear first and wait for it.
   const read = () => page.evaluate(() => navigator.clipboard.readText());
   await page.evaluate(() => navigator.clipboard.writeText(""));
+  await openMenu(page);
   await page.getByRole("button", { name: "Copy outline" }).click();
   await expect.poll(read).not.toBe("");
   return (await read()).replace(/\r\n/g, "\n"); // Windows clipboard uses CRLF

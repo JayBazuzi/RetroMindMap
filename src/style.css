@@ -53,6 +53,41 @@ body,
   margin-right: 8px;
 }
 
+.menu-wrap {
+  position: relative;
+}
+
+.menu {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 4px);
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 6px;
+  min-width: 14em;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  box-shadow: 0 4px 12px rgb(0 0 0 / 20%);
+}
+
+.menu[hidden] {
+  display: none;
+}
+
+.menu button,
+.menu .button {
+  text-align: left;
+  border-color: transparent;
+}
+
+.menu button:hover,
+.menu .button:hover {
+  border-color: var(--border);
+}
+
 .spacer {
   flex: 1;
 }

@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { addIdea, node, openRoom, selected } from "./helpers";
+import { addIdea, node, openMenu, openRoom, selected } from "./helpers";
 
 const URL = "https://example.com/retro";
 const TEXT = `Notes: ${URL}`;
@@ -65,6 +65,7 @@ test("Copy outline also puts linked HTML on the clipboard", async ({
   page,
 }) => {
   await page.evaluate(() => navigator.clipboard.writeText(""));
+  await openMenu(page);
   await page.getByRole("button", { name: "Copy outline" }).click();
   const html = () =>
     page.evaluate(async () => {
