@@ -49,6 +49,11 @@ body,
   flex-wrap: wrap;
 }
 
+.toolbar button[data-action="discord"] {
+  display: inline-flex;
+  align-items: center;
+}
+
 .brand {
   margin-right: 8px;
 }

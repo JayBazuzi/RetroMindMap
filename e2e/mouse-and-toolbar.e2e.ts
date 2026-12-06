@@ -235,7 +235,6 @@ test("Post to Discord sends the map picture to the saved webhook", async ({
     asked = dialog.message();
     await dialog.accept();
   });
-  await openMenu(page);
   await page.getByRole("button", { name: "Post to Discord" }).click();
   await expect(page.locator(".status")).toContainText("Posted to Discord");
   expect(asked).toContain("Retro bot");
@@ -259,7 +258,6 @@ test("Post to Discord sends nothing when the confirmation is declined", async ({
     await route.fulfill({ status: 204, headers: cors });
   });
   page.once("dialog", (dialog) => dialog.dismiss());
-  await openMenu(page);
   await page.getByRole("button", { name: "Post to Discord" }).click();
   await page.waitForTimeout(500);
   expect(posts).toBe(0);
