@@ -172,6 +172,7 @@ test("Copy image puts a PNG of the whole map on the clipboard", async ({
 test("Export then Import round-trips the map", async ({ page }) => {
   await addIdea(page, "language", "Ubiquitous terms");
   const download = page.waitForEvent("download");
+  await openMenu(page);
   await page.getByRole("button", { name: "Export" }).click();
   const file = await (await download).path();
   const exported = await outline(page);
